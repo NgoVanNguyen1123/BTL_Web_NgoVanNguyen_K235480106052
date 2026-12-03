@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Website 2 - Tích hợp API Node-RED</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f4f8; padding: 30px; margin: 0; }
+        .container { max-width: 750px; margin: auto; background: #fff; padding: 25px 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .info-card { background: #e6fffa; border-left: 5px solid #0d9488; padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+        .info-card h2 { margin-top: 0; color: #115e59; font-size: 20px; }
+        .info-card p { margin: 5px 0; color: #134e4a; }
+        .btn { background: #0d9488; color: white; border: none; padding: 10px 20px; font-size: 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn:hover { background: #0f766e; }
+        #status { margin-top: 15px; font-weight: bold; color: #059669; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+        th { background: #1e293b; color: white; }
+        tr:nth-child(even) { background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="info-card">
+            <h2>BÀI TẬP LỚN - TÍCH HỢP DỊCH VỤ API (NODE-RED & NGINX)</h2>
+            <p><strong>Họ và tên:</strong> Ngô Văn Nguyên | <strong>MSSV:</strong> K235480106052</p>
+            <p><strong>Lớp:</strong> K59KMT01 | <strong>Học phần:</strong> Lập trình Web</p>
+            <p><strong>Tên miền:</strong> nguyen-web2.k59kmt.id.vn</p>
+        </div>
+
+        <button class="btn" onclick="fetchStudentData()">Gọi API lấy danh sách sinh viên (/api/sinhvien)</button>
+        <div id="status"></div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Họ và tên</th>
+                    <th>Mã sinh viên</th>
+                    <th>Điểm tổng kết</th>
+                    <th>Xếp loại</th>
+                </tr>
+            </thead>
+            <tbody id="result-body">
+                <tr><td colspan="5" style="text-align:center; color:#64748b;">Nhấn nút phía trên để tải dữ liệu từ API...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        async function fetchStudentData() {
+            const statusDiv = document.getElementById('status');
+            const tbody = document.getElementById('result-body');
+            statusDiv.style.color = '#0284c7';
+            statusDiv.innerText = 'Đang gửi yêu cầu tới https://nguyen-web2.k59kmt.id.vn/api/sinhvien...';
+
+            try {
+                const res = await fetch('/api/sinhvien');
+                const data = await res.json();
+
+                if (data.ok === 1) {
+                    statusDiv.style.color = '#059669';
+                    statusDiv.innerText = 'Trạng thái phản hồi từ API: ' + data.msg + ' (ok: ' + data.ok + ')';
+
+                    tbody.innerHTML = data.dssv.map((sv, index) => `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${sv.name}</td>
+                            <td>${sv.mssv}</td>
+                            <td><strong>${sv.tongKet}</strong></td>
+                            <td>${sv.xepLoai}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    statusDiv.style.color = '#dc2626';
+                    statusDiv.innerText = 'API trả về lỗi!';
+                }
+            } catch (err) {
+                statusDiv.style.color = '#dc2626';
+                statusDiv.innerText = 'Lỗi kết nối API: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>
